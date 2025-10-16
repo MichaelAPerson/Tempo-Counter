@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tempo Counter</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f4b 50%, #0f0f2e 100%);
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(26, 115, 232, 0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(42, 168, 237, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      padding: 40px;
+      max-width: 500px;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #1a73e8 0%, #2aa4f4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-transform: uppercase;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .input-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input-wrapper label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #a0a8d8;
+      text-transform: uppercase;
+    }
+
+    input[type="number"] {
+      width: 100px;
+      padding: 12px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      border: 2px solid #1a73e8;
+      background: rgba(26, 115, 232, 0.1);
+      color: #1a73e8;
+      border-radius: 12px;
+      text-align: center;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #2aa4f4;
+      background: rgba(42, 168, 244, 0.15);
+      box-shadow: 0 0 20px rgba(42, 168, 244, 0.3);
+      transform: scale(1.05);
+    }
+
+    .visual-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .flash {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(26, 115, 232, 0.2);
+      border: 3px solid rgba(26, 115, 232, 0.4);
+      box-shadow: 0 0 30px rgba(26, 115, 232, 0.2), inset 0 0 30px rgba(26, 115, 232, 0.1);
+      transition: all 0.08s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 30px rgba(26, 115, 232, 0.2), inset 0 0 30px rgba(26, 115, 232, 0.1);
+      }
+      50% {
+        box-shadow: 0 0 40px rgba(26, 115, 232, 0.3), inset 0 0 30px rgba(26, 115, 232, 0.15);
+      }
+    }
+
+    .flash::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0), rgba(26, 115, 232, 0.1));
+      pointer-events: none;
+    }
+
+    .flash.active {
+      background: rgba(26, 115, 232, 0.5);
+      border-color: #1a73e8;
+      box-shadow: 0 0 60px rgba(26, 115, 232, 0.6), inset 0 0 30px rgba(26, 115, 232, 0.3), 0 0 100px rgba(26, 115, 232, 0.2);
+      transform: scale(1.1);
+    }
+
+    .flash.accent {
+      background: rgba(255, 42, 42, 0.6);
+      border-color: #ff2a2a;
+      box-shadow: 0 0 80px rgba(255, 42, 42, 0.7), inset 0 0 30px rgba(255, 42, 42, 0.4), 0 0 120px rgba(255, 42, 42, 0.3);
+      transform: scale(1.15);
+    }
+
+    .display {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      text-align: center;
+      font-weight: 300;
+    }
+
+    .beat-info {
+      display: flex;
+      gap: 30px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .info-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 15px 25px;
+      background: rgba(26, 115, 232, 0.1);
+      border: 1px solid rgba(26, 115, 232, 0.3);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .info-box:hover {
+      background: rgba(26, 115, 232, 0.15);
+      border-color: rgba(26, 115, 232, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .info-label {
+      font-size: 0.8rem;
+      color: #a0a8d8;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .info-value {
+      font-size: 2rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #1a73e8 0%, #2aa4f4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    button {
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.2);
+      transition: left 0.3s ease;
+      z-index: -1;
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    #startStopBtn {
+      background: linear-gradient(135deg, #1a73e8 0%, #2aa4f4 100%);
+      color: white;
+      box-shadow: 0 8px 20px rgba(26, 115, 232, 0.3);
+      flex: 1;
+      min-width: 120px;
+    }
+
+    #startStopBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(26, 115, 232, 0.4);
+    }
+
+    #startStopBtn:active {
+      transform: translateY(0);
+    }
+
+    #resetBtn {
+      background: rgba(160, 168, 216, 0.2);
+      color: #a0a8d8;
+      border: 1px solid rgba(160, 168, 216, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    #resetBtn:hover {
+      background: rgba(160, 168, 216, 0.3);
+      border-color: rgba(160, 168, 216, 0.7);
+      color: #d0d8ff;
+    }
+
+    #muteBtn {
+      background: rgba(255, 42, 42, 0.2);
+      color: #ff8080;
+      border: 1px solid rgba(255, 42, 42, 0.4);
+    }
+
+    #muteBtn.unmuted {
+      background: rgba(46, 164, 79, 0.2);
+      color: #66dd99;
+      border: 1px solid rgba(46, 164, 79, 0.4);
+    }
+
+    #muteBtn:hover {
+      background: rgba(46, 164, 79, 0.3);
+      border-color: rgba(46, 164, 79, 0.7);
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      .container {
+        gap: 30px;
+        padding: 25px;
+      }
+
+      input[type="number"] {
+        width: 85px;
+        padding: 10px;
+        font-size: 1.1rem;
+      }
+
+      .flash {
+        width: 120px;
+        height: 120px;
+      }
+
+      .info-value {
+        font-size: 1.6rem;
+      }
+
+      button {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Epic Tempo Counter</h1>
+    <h2>By Michael F</h2>
+
+    <div class="input-group">
+      <div class="input-wrapper">
+        <label>BPM</label>
+        <input type="number" id="bpm" value="120" min="20" max="300">
+      </div>
+      <div class="input-wrapper">
+        <label>Beats/Measure</label>
+        <input type="number" id="beats" value="4" min="1" max="12">
+      </div>
+    </div>
+
+    <div class="visual-center">
+      <div class="flash" id="flashCircle"></div>
+
+      <div class="display">
+        <div class="beat-info">
+          <div class="info-box">
+            <div class="info-label">Beat</div>
+            <div class="info-value" id="beatDisplay">1</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Measure</div>
+            <div class="info-value" id="measureDisplay">1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="startStopBtn">Start</button>
+      <button id="resetBtn">Reset</button>
+      <button id="muteBtn" class="unmuted">Unmuted</button>
+    </div>
+  </div>
+
+  <script>
+    let isRunning = false;
+    let isMuted = false;
+    let beat = 1;
+    let measure = 1;
+    let interval;
+    const beatDisplay = document.getElementById("beatDisplay");
+    const measureDisplay = document.getElementById("measureDisplay");
+    const bpmInput = document.getElementById("bpm");
+    const beatsInput = document.getElementById("beats");
+    const startStopBtn = document.getElementById("startStopBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const flashCircle = document.getElementById("flashCircle");
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playClick(accent = false) {
+      if (isMuted) return;
+      const osc = audioCtx.createOscillator();
+      const envelope = audioCtx.createGain();
+      osc.connect(envelope);
+      envelope.connect(audioCtx.destination);
+      osc.frequency.value = accent ? 1000 : 700;
+      envelope.gain.value = accent ? 1.2 : 0.6;
+      osc.start();
+      envelope.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+      osc.stop(audioCtx.currentTime + 0.1);
+    }
+
+    function flash(accent = false) {
+      flashCircle.classList.remove("active", "accent");
+      void flashCircle.offsetWidth;
+      flashCircle.classList.add(accent ? "accent" : "active");
+      setTimeout(() => {
+        flashCircle.classList.remove("active", "accent");
+      }, 150);
+    }
+
+    function updateDisplay() {
+      beatDisplay.textContent = beat;
+      measureDisplay.textContent = measure;
+    }
+
+    function tick() {
+      const beatsPerMeasure = parseInt(beatsInput.value);
+      const isAccent = (beat === 1);
+
+      playClick(isAccent);
+      flash(isAccent);
+      updateDisplay();
+
+      beat++;
+      if (beat > beatsPerMeasure) {
+        beat = 1;
+        measure++;
+      }
+    }
+
+    function startMetronome() {
+      const bpm = parseInt(bpmInput.value);
+      const intervalMs = (60 / bpm) * 1000;
+      if (interval) clearInterval(interval);
+
+      beat = 1;
+      measure = 1;
+      updateDisplay();
+
+      playClick(true);
+      flash(true);
+
+      interval = setInterval(tick, intervalMs);
+      startStopBtn.textContent = "Stop";
+      isRunning = true;
+    }
+
+    function stopMetronome() {
+      clearInterval(interval);
+      interval = null;
+      startStopBtn.textContent = "Start";
+      isRunning = false;
+    }
+
+    function resetMetronome() {
+      stopMetronome();
+      beat = 1;
+      measure = 1;
+      updateDisplay();
+      flashCircle.classList.remove("active", "accent");
+    }
+
+    startStopBtn.addEventListener("click", () => {
+      if (isRunning) stopMetronome();
+      else startMetronome();
+    });
+
+    resetBtn.addEventListener("click", resetMetronome);
+
+    muteBtn.addEventListener("click", () => {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? "Muted" : "Unmuted";
+      muteBtn.classList.toggle("unmuted", !isMuted);
+    });
+
+    bpmInput.addEventListener("change", () => {
+      if (isRunning) startMetronome();
+    });
+
+    beatsInput.addEventListener("change", () => {
+      beat = 1;
+      measure = 1;
+      updateDisplay();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
